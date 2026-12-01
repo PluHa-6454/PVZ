@@ -1,0 +1,23 @@
+<!doctype html><html lang='ru'><head><meta charset='utf-8'><style>
+*{box-sizing:border-box} body{margin:0;background:#eef2f7;font-family:'Segoe UI',Arial,sans-serif}
+.wrap{width:1040px;margin:24px} .terminal{background:#0b1220;border-radius:16px;overflow:hidden;box-shadow:0 12px 30px rgba(16,24,40,.25)}
+.bar{height:42px;background:#151f32;display:flex;align-items:center;gap:8px;padding:0 16px;color:#94a3b8;font-size:12px}
+.dot{width:12px;height:12px;border-radius:50%} .r{background:#f97066} .y{background:#fdb022} .g{background:#32d583}
+.title{margin-left:10px;font-weight:600;letter-spacing:.2px}
+pre{margin:0;padding:24px 26px;color:#d7e2f0;font:14px/1.65 Consolas,'Cascadia Mono',monospace;white-space:pre-wrap}
+.prompt{color:#7dd3fc} .ok{color:#86efac} .dim{color:#94a3b8}
+</style></head><body><div class='wrap'><div class='terminal'>
+<div class='bar'><span class='dot r'></span><span class='dot y'></span><span class='dot g'></span><span class='title'>backend — PowerShell</span></div>
+<pre>$ docker compose ps
+NAME            SERVICE   STATUS                   PORTS
+backend-api-1   api       Up 6 minutes             0.0.0.0:8000-&gt;8000/tcp, [::]:8000-&gt;8000/tcp
+backend-db-1    db        Up 6 minutes (healthy)   0.0.0.0:5432-&gt;5432/tcp, [::]:5432-&gt;5432/tcp
+
+$ pytest -q
+..........................................                               [100%]
+42 passed in 3.56s
+
+$ alembic current
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+46590ad8157a (head)
+</pre></div></div></body></html>

@@ -1,0 +1,11 @@
+$ docker compose ps
+NAME            SERVICE   STATUS                   PORTS
+backend-api-1   api       Up 6 minutes             0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+backend-db-1    db        Up 6 minutes (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+
+$ pytest -q
+..........................................                               [100%]
+
+$ alembic current
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+46590ad8157a (head)

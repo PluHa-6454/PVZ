@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang='ru'>
+<head>
+<meta charset='utf-8'>
+<title>ПВЗ — памятка по backend</title>
+<style>
+@page { size: A4; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; line-height: 1.48; color: #1d2939; background: #fff; }
+h1 { font-size: 24pt; line-height: 1.12; margin: 0 0 8mm; color: #101828; letter-spacing: -.4px; }
+h2 { font-size: 14pt; margin: 6mm 0 2.5mm; color: #101828; }
+p { margin: 0 0 3.2mm; }
+ul, ol { margin: 0 0 3.5mm 5mm; padding: 0; }
+li { margin-bottom: 1.4mm; }
+code { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 8.8pt; background: #f2f4f7; color: #344054; padding: .4mm 1.4mm; border-radius: 1.5mm; }
+pre.code { background: #0b1220; color: #d7e2f0; padding: 4mm 5mm; border-radius: 3mm; font-family: Consolas, monospace; font-size: 8.2pt; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; page-break-inside: avoid; }
+pre.code code { background: none; color: inherit; padding: 0; font-size: inherit; }
+.section { page-break-before: always; }
+.cover { page-break-after: always; background: linear-gradient(145deg, #071a35 0%, #0b3b66 55%, #0e7490 100%); color: #fff; border-radius: 7mm; padding: 18mm 15mm 12mm; min-height: 250mm; position: relative; overflow: hidden; }
+.cover:before { content: ''; position: absolute; width: 110mm; height: 110mm; border-radius: 50%; right: -30mm; top: -30mm; background: rgba(56,189,248,.18); }
+.cover:after { content: ''; position: absolute; width: 70mm; height: 70mm; border-radius: 50%; left: -20mm; bottom: 20mm; background: rgba(45,212,191,.16); }
+.cover-kicker { font-size: 9pt; text-transform: uppercase; letter-spacing: 2.2px; color: #a5f3fc; font-weight: 700; }
+.cover h1 { color: #fff; font-size: 34pt; margin: 10mm 0 6mm; }
+.cover-lead { color: #dbeafe; font-size: 13pt; line-height: 1.55; max-width: 150mm; margin-bottom: 10mm; }
+.cover-stack { display: inline-block; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); padding: 3mm 5mm; border-radius: 99px; font-size: 9pt; letter-spacing: .4px; margin-bottom: 16mm; }
+.cover-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; position: relative; z-index: 2; }
+.cover-grid div { background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18); border-radius: 3mm; padding: 4mm; }
+.cover-grid b { display: block; font-size: 22pt; color: #fff; }
+.cover-grid span { display: block; font-size: 8.5pt; color: #c7e6f5; margin-top: 1mm; }
+.cover-note { position: absolute; bottom: 12mm; left: 15mm; right: 15mm; font-size: 8.4pt; color: #bae6fd; border-top: 1px solid rgba(255,255,255,.2); padding-top: 3mm; }
+.toc { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 3mm; }
+.toc a { display: block; padding: 1.9mm 3mm; background: #f8fafc; border: 1px solid #e4e7ec; border-radius: 2mm; color: #344054; font-size: 10.2pt; }
+.card { background: #f8fafc; border: 1px solid #e4e7ec; border-radius: 3.5mm; padding: 4.5mm; margin-bottom: 4mm; page-break-inside: avoid; }
+.card h2 { margin-top: 0; font-size: 12.5pt; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.callout { border-radius: 3mm; padding: 3.5mm 4.5mm; margin: 4mm 0; font-size: 9.4pt; page-break-inside: avoid; }
+.callout b { display: block; margin-bottom: 1.2mm; }
+.callout.info { background: #eff8ff; border-left: 4px solid #2e90fa; }
+.callout.success { background: #ecfdf3; border-left: 4px solid #12b76a; }
+.callout.warn { background: #fffaeb; border-left: 4px solid #f79009; }
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 8.9pt; page-break-inside: auto; }
+th { background: #f2f4f7; text-align: left; padding: 2mm 2.2mm; color: #475467; font-size: 7.8pt; text-transform: uppercase; letter-spacing: .35px; border-bottom: 1px solid #d0d5dd; }
+td { padding: 2mm 2.2mm; border-bottom: 1px solid #eaecf0; vertical-align: top; }
+tr:nth-child(even) td { background: #fcfcfd; }
+table.compact { font-size: 8.2pt; }
+table.compact td, table.compact th { padding: 1.5mm 1.8mm; }
+.visual { margin: 4mm 0 5mm; page-break-inside: avoid; text-align: center; }
+.visual img { max-width: 100%; max-height: 195mm; width: auto; border: 1px solid #e4e7ec; border-radius: 2.5mm; box-shadow: 0 2mm 6mm rgba(16,24,40,.08); }
+.visual figcaption { font-size: 8pt; color: #667085; margin-top: 2mm; }
+.visual.small img { max-height: 55mm; }
+.page-break { page-break-before: always; }
+.diagram { width: 100%; height: auto; border: 1px solid #e4e7ec; border-radius: 3mm; margin: 4mm 0 5mm; background: #fff; }
+.flow { display: flex; align-items: stretch; gap: 1.5mm; margin: 4mm 0 6mm; page-break-inside: avoid; }
+.flow-box { flex: 1; background: #f8fafc; border: 1px solid #e4e7ec; border-radius: 2.5mm; padding: 2.6mm; text-align: center; }
+.flow-box span { display: block; width: 5mm; height: 5mm; line-height: 5mm; margin: 0 auto 1.5mm; border-radius: 50%; background: #175cd3; color: #fff; font-size: 7pt; font-weight: 700; }
+.flow-box b { display: block; font-size: 8.8pt; }
+.flow-box small { display: block; color: #667085; font-size: 7.2pt; margin-top: .8mm; }
+.flow-arrow { display: flex; align-items: center; color: #98a2b3; font-size: 13pt; }
+.formula { background: #0b1220; color: #d7e2f0; padding: 4mm 5mm; border-radius: 3mm; font-family: Consolas, monospace; font-size: 9pt; line-height: 1.8; margin: 3mm 0; }
+.steps li { margin-bottom: 2.2mm; }
+.tight li { margin-bottom: 1mm; }
+.muted { color: #667085; font-size: 8.8pt; }
+.center { text-align: center; }
+.closing { background: linear-gradient(135deg, #eff8ff, #ecfdf3); border: 1px solid #b2ddff; border-radius: 4mm; padding: 6mm; margin-top: 8mm; }
+.closing h2 { margin-top: 0; }
+</style>
+</head>
+<body>
+
+<section class='cover'>
+  <div class='cover-kicker'>Памятка по backend · версия 1.0</div>
+  <h1>Система мониторинга<br>почасовой загрузки ПВЗ</h1>
+  <p class='cover-lead'>Как устроен backend, откуда берутся цифры и как пройти путь от запуска до отчёта, KPI, карты зон и финансов — с реальными скриншотами.</p>
+  <div class='cover-stack'>FastAPI · PostgreSQL · SQLAlchemy · Alembic · JWT · Docker</div>
+  <div class='cover-grid'>
+    <div><b>7</b><span>сценариев UC1–UC7</span></div>
+    <div><b>6</b><span>ролей пользователей</span></div>
+    <div><b>7+1</b><span>таблиц: данные + users</span></div>
+    <div><b>5958</b><span>операций в seed-наборе</span></div>
+    <div><b>42</b><span>автотеста пройдено</span></div>
+    <div><b>0</b><span>дублей при повторном seed</span></div>
+  </div>
+  <div class='cover-note'>Все скриншоты сделаны на работающей системе. Визуализации отчётов, KPI, финансов и карты построены по реальным ответам API; frontend в объём backend-работы не входил.</div>
+</section>
+
+<section class='section'>
+  <h1>Содержание</h1>
+  <div class='toc'>
+    <a>1. Что это за система и зачем она нужна</a>
+    <a>2. Архитектура: из чего состоит backend</a>
+    <a>3. Данные: 7 таблиц и связи</a>
+    <a>4. Роли и разграничение доступа</a>
+    <a>5. Запуск с нуля: Docker и локальный вариант</a>
+    <a>6. Как пользоваться Swagger</a>
+    <a>7. UC1 — регистрация операции и журнал ошибок</a>
+    <a>8. UC2 — отчёт «Загрузка ПВЗ»</a>
+    <a>9. UC3 — анализ загрузки по региону</a>
+    <a>10. UC4 — экспорт CSV</a>
+    <a>11. KPI: пять метрик и сравнение T1/T2</a>
+    <a>12. UC5 — карта зон и анализ пересечений</a>
+    <a>13. UC6 — финансовая эффективность</a>
+    <a>14. UC7 — тарифы, затраты и история</a>
+    <a>15. Ошибки, correlation_id, аудит и 1С</a>
+    <a>16. Тесты, производительность и приёмка</a>
+    <a>17. Шпаргалка по эндпойнтам</a>
+    <a>18. Если что-то не работает</a>
+    <a>19. Мини-сценарий демонстрации на 5 минут</a>
+  </div>
+  <div class='callout info'><b>Как читать памятку.</b><span>Разделы 1–4 объясняют модель и правила. Разделы 5–6 помогают запустить систему. Разделы 7–14 идут по сценариям UC1–UC7: что делает пользователь, что происходит внутри, какой ответ возвращает API. Раздел 17 можно использовать как шпаргалку.</span></div>
+</section>
+
+<section class='section'>
+  <h1>1. Что это за система</h1>
+  <p>ПВЗ — пункт выдачи заказов. У точки есть <b>расписание</b> и <b>паспортная ёмкость</b> <code>capacity_per_hour</code> — сколько операций в час она рассчитана обслуживать. Система собирает операции приёма, выдачи и возврата, считает почасовую нагрузку и показывает, где очередь и перегрузка, а где простой.</p>
+  <div class='two-col'>
+    <div class='card'>
+      <h2>Главная формула</h2>
+      <div class='formula'>ops_per_hour = Σ quantity за час<br>load = ops_per_hour / capacity_per_hour<br>перегрузка = load &gt; 1,0</div>
+      <p class='muted'>Если за час 12 операций, а ёмкость 10, то load = 1,2 — перегрузка 120%.</p>
+    </div>
+    <div class='card'>
+      <h2>Что получается на выходе</h2>
+      <ul class='tight'>
+        <li>таблица и тепловая карта «час × день»;</li>
+        <li>пять KPI и сравнение T1/T2;</li>
+        <li>CSV с шестью фиксированными полями;</li>
+        <li>карта зон и пересечения радиусов;</li>
+        <li>выручка, затраты, маржа и ROI;</li>
+        <li>журнал ошибок и аудит изменений.</li>
+      </ul>
+    </div>
+  </div>
+  <h2>Сценарии UC1–UC7</h2>
+  <table class=''><thead><tr><th>UC</th><th>Что делает пользователь</th><th>Что делает backend</th></tr></thead><tbody><tr><td>UC1</td><td>Регистрирует операцию in/out/return</td><td>Проверяет ПВЗ, тип, расписание, время; пишет операцию или проблемную строку</td></tr><tr><td>UC2</td><td>Открывает отчёт «Загрузка ПВЗ»</td><td>Агрегирует операции по часам, считает load, пустые часы и перегрузки</td></tr><tr><td>UC3</td><td>Смотрит сводку по региону</td><td>Сравнивает ПВЗ, строит рейтинг и интервалы перегрузки</td></tr><tr><td>UC4</td><td>Нажимает «Экспорт CSV»</td><td>Отдаёт 6 полей в UTF-8, строки совпадают с отчётом</td></tr><tr><td>UC5</td><td>Открывает карту зон</td><td>Считает пересечения по haversine, кластеры и «невыгодные локации»</td></tr><tr><td>UC6</td><td>Открывает финотчёт</td><td>Считает выручку, затраты, маржу, рентабельность и ROI</td></tr><tr><td>UC7</td><td>Меняет тарифы и затраты</td><td>Валидирует, версионирует и пишет историю в audit_log</td></tr></tbody></table>
+  <h2>Короткий словарь</h2>
+  <table class=''><thead><tr><th>Термин</th><th>Значение</th></tr></thead><tbody><tr><td>ПВЗ</td><td>Пункт выдачи заказов</td></tr><tr><td>capacity_per_hour</td><td>Паспортная ёмкость: сколько операций в час рассчитана точка</td></tr><tr><td>op_id</td><td>Идентификатор операции; повтор с тем же op_id не создаёт дубль</td></tr><tr><td>load</td><td>Загрузка: отношение числа операций за час к ёмкости</td></tr><tr><td>Перегрузка</td><td>Строго load &gt; 1,0</td></tr><tr><td>Проблемная строка</td><td>Отклонённая операция с кодом причины в problem_rows</td></tr><tr><td>T1 / T2</td><td>Первая и итоговая проверка KPI на одном наборе данных</td></tr><tr><td>correlation_id</td><td>Идентификатор запроса для трассировки ошибок и логов</td></tr></tbody></table>
+  <div class='callout warn'><b>Что система не делает</b><span>Она не управляет очередью в реальном времени, не хранит посылки и ячейки, не планирует смены и не подключается к реальным API маркетплейсов. Это аналитический MVP на синтетических данных.</span></div>
+</section>
+
+<section class='section'>
+  <h1>2. Архитектура: из чего состоит backend</h1>
+  
+<svg viewBox='0 0 1100 700' xmlns='http://www.w3.org/2000/svg' class='diagram'>
+  <defs>
+    <marker id='arrow' markerWidth='10' markerHeight='10' refX='8' refY='3' orient='auto'>
+      <path d='M0,0 L0,6 L9,3 z' fill='#667085'/>
+    </marker>
+  </defs>
+  <rect width='1100' height='700' fill='#ffffff'/>
+  <text x='40' y='32' font-family='Segoe UI, Arial' font-size='20' font-weight='800' fill='#101828'>Архитектура backend</text>
+  <text x='40' y='54' font-family='Segoe UI, Arial' font-size='12' fill='#667085'>Один расчётный сервис загрузки используется отчётами, KPI, CSV, 1С и финансами</text>
+
+  <rect x='40' y='80' width='250' height='70' rx='13' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.6'/><text x='54' y='104' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>React SPA</text><text x='54' y='126' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>экраны по ролям</text><text x='54' y='143' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>(frontend, вне backend)</text>
+  <rect x='315' y='80' width='250' height='70' rx='13' fill='#eff8ff' stroke='#b2ddff' stroke-width='1.6'/><text x='329' y='104' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>Swagger UI</text><text x='329' y='126' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>/docs — проверка API</text><text x='329' y='143' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>в браузере</text>
+  <rect x='590' y='80' width='250' height='70' rx='13' fill='#fdf4ff' stroke='#e9d7fe' stroke-width='1.6'/><text x='604' y='104' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>1С:Предприятие</text><text x='604' y='126' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>импорт JSON/CSV</text><text x='604' y='143' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>через /integration/1c</text>
+  <line x1='165' y1='150' x2='165' y2='190' stroke='#667085' stroke-width='1.6' marker-end='url(#arrow)'/>
+  <line x1='440' y1='150' x2='440' y2='190' stroke='#667085' stroke-width='1.6' marker-end='url(#arrow)'/>
+  <line x1='715' y1='150' x2='715' y2='190' stroke='#667085' stroke-width='1.6' marker-end='url(#arrow)'/>
+
+  <rect x='40' y='190' width='1020' height='300' rx='20' fill='#f8fbff' stroke='#84caff' stroke-width='2'/>
+  <text x='62' y='220' font-family='Segoe UI, Arial' font-size='17' font-weight='800' fill='#175cd3'>FastAPI · /api/v1</text>
+  <text x='870' y='220' font-family='Segoe UI, Arial' font-size='11' fill='#667085'>JWT · RBAC · data scope</text>
+
+  <rect x='62' y='240' width='150' height='74' rx='13' fill='#ffffff' stroke='#b2ddff' stroke-width='1.6'/><text x='76' y='264' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>Auth &amp; RBAC</text><text x='76' y='286' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>вход, роли</text><text x='76' y='303' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>ограничение ПВЗ</text>
+  <rect x='226' y='240' width='150' height='74' rx='13' fill='#ffffff' stroke='#b2ddff' stroke-width='1.6'/><text x='240' y='264' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>UC1</text><text x='240' y='286' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>операции</text><text x='240' y='303' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>problem_rows</text>
+  <rect x='390' y='240' width='150' height='74' rx='13' fill='#ffffff' stroke='#b2ddff' stroke-width='1.6'/><text x='404' y='264' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>UC2–UC4</text><text x='404' y='286' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>отчёты, heatmap</text><text x='404' y='303' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>CSV</text>
+  <rect x='554' y='240' width='150' height='74' rx='13' fill='#ffffff' stroke='#b2ddff' stroke-width='1.6'/><text x='568' y='264' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>UC5</text><text x='568' y='286' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>зоны, пересечения</text><text x='568' y='303' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>гео-отчёт</text>
+  <rect x='718' y='240' width='150' height='74' rx='13' fill='#ffffff' stroke='#b2ddff' stroke-width='1.6'/><text x='732' y='264' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>UC6</text><text x='732' y='286' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>выручка, маржа</text><text x='732' y='303' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>ROI</text>
+  <rect x='882' y='240' width='150' height='74' rx='13' fill='#ffffff' stroke='#b2ddff' stroke-width='1.6'/><text x='896' y='264' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>UC7</text><text x='896' y='286' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>тарифы, затраты</text><text x='896' y='303' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>аудит</text>
+
+  <rect x='62' y='344' width='280' height='76' rx='13' fill='#ecfdf3' stroke='#a6f4c5' stroke-width='1.6'/><text x='76' y='368' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>Load Calculator</text><text x='76' y='390' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>ops_per_hour · load = ops / capacity</text><text x='76' y='407' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>перегрузка load &gt; 1,0</text>
+  <rect x='356' y='344' width='150' height='76' rx='13' fill='#ffffff' stroke='#b2ddff' stroke-width='1.6'/><text x='370' y='368' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>KPI</text><text x='370' y='390' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>5 метрик</text><text x='370' y='407' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>T1 / T2</text>
+  <rect x='520' y='344' width='150' height='76' rx='13' fill='#ffffff' stroke='#b2ddff' stroke-width='1.6'/><text x='534' y='368' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>Finance</text><text x='534' y='390' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>revenue · costs</text><text x='534' y='407' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>margin · ROI</text>
+  <rect x='684' y='344' width='150' height='76' rx='13' fill='#ffffff' stroke='#b2ddff' stroke-width='1.6'/><text x='698' y='368' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>Geo Analyzer</text><text x='698' y='390' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>haversine</text><text x='698' y='407' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>кластеры</text>
+  <rect x='848' y='344' width='184' height='76' rx='13' fill='#ffffff' stroke='#b2ddff' stroke-width='1.6'/><text x='862' y='368' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>CSV / Audit</text><text x='862' y='390' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>экспорт, correlation_id</text><text x='862' y='407' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>журнал изменений</text>
+
+  <line x1='550' y1='490' x2='550' y2='530' stroke='#667085' stroke-width='2' marker-end='url(#arrow)'/>
+  <rect x='330' y='530' width='440' height='125' rx='13' fill='#f4f3ff' stroke='#d9d6fe' stroke-width='1.6'/><text x='344' y='554' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>PostgreSQL</text><text x='344' y='576' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>pvz · schedule · operations · problem_rows</text><text x='344' y='593' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>tariffs · costs · audit_log · users</text><text x='344' y='610' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>индексы по периоду, ПВЗ, типу и региону</text>
+  <rect x='60' y='530' width='230' height='125' rx='13' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.6'/><text x='74' y='554' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>Alembic + seed</text><text x='74' y='576' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>2 миграции</text><text x='74' y='593' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>seed: 10 ПВЗ, 5958 операций</text><text x='74' y='610' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>идемпотентный запуск</text>
+  <rect x='810' y='530' width='230' height='125' rx='13' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.6'/><text x='824' y='554' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>Docker Compose</text><text x='824' y='576' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>api + PostgreSQL</text><text x='824' y='593' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>миграции и seed</text><text x='824' y='610' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>порты 8000 / 5432</text>
+  <line x1='290' y1='592' x2='330' y2='592' stroke='#667085' stroke-width='1.5' marker-end='url(#arrow)'/>
+  <line x1='770' y1='592' x2='810' y2='592' stroke='#667085' stroke-width='1.5' marker-end='url(#arrow)'/>
+</svg>
+
+  <p>Слои разделены намеренно: роутер отвечает за HTTP и права, use case — за сценарий, сервис — за расчёт, репозиторий/модель — за данные. Расчёт загрузки существует в одном месте, поэтому отчёт, KPI, CSV, 1С и финансы не расходятся между собой.</p>
+  <h2>Путь одного запроса</h2>
+  <div class='flow'><div class='flow-box'><span>1</span><b>Клиент</b><small>JSON + JWT</small></div><div class='flow-arrow'>→</div><div class='flow-box'><span>2</span><b>Роутер</b><small>роль и scope</small></div><div class='flow-arrow'>→</div><div class='flow-box'><span>3</span><b>Use Case</b><small>UC1–UC7</small></div><div class='flow-arrow'>→</div><div class='flow-box'><span>4</span><b>Сервис</b><small>расчёт / валидация</small></div><div class='flow-arrow'>→</div><div class='flow-box'><span>5</span><b>PostgreSQL</b><small>данные и аудит</small></div><div class='flow-arrow'>→</div><div class='flow-box'><span>6</span><b>Ответ</b><small>JSON + correlation_id</small></div></div>
+  <div class='two-col'>
+    <div class='card'><h2>Ключевые каталоги</h2><pre class='code '><code>app/api/v1/      — роутеры
+app/use_cases/   — UC1–UC7
+app/services/    — load, kpi, geo, finance, csv
+app/models/      — таблицы SQLAlchemy
+app/seeds/       — синтетический набор
+alembic/         — миграции
+tests/           — unit, integration, perf</code></pre></div>
+    <div class='card'><h2>Почему так</h2><ul class='tight'><li>формула load не дублируется;</li><li>права проверяются до бизнес-логики;</li><li>любой UC можно тестировать отдельно;</li><li>ошибки имеют единый формат;</li><li>изменения и выгрузки попадают в аудит.</li></ul></div>
+  </div>
+</section>
+
+<section class='section'>
+  <h1>3. Данные: 7 таблиц и связи</h1>
+  
+<svg viewBox='0 0 1100 760' xmlns='http://www.w3.org/2000/svg' class='diagram'>
+  <defs>
+    <marker id='er1' markerWidth='8' markerHeight='8' refX='7' refY='3' orient='auto'><path d='M0,0 L0,6 L8,3 z' fill='#98a2b3'/></marker>
+  </defs>
+  <rect width='1100' height='760' fill='#ffffff'/>
+  <text x='30' y='30' font-family='Segoe UI, Arial' font-size='20' font-weight='800' fill='#101828'>Модель данных: 7 предметных таблиц + users</text>
+
+  <rect x='30' y='55' width='250' height='155' rx='13' fill='#eff8ff' stroke='#b2ddff' stroke-width='1.6'/><text x='44' y='79' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>users</text><text x='44' y='101' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>id PK</text><text x='44' y='118' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>username UQ</text><text x='44' y='135' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>password_hash</text><text x='44' y='152' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>role · pvz_id FK · region</text><text x='44' y='169' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>token_version</text>
+  <rect x='390' y='55' width='280' height='205' rx='13' fill='#ecfdf3' stroke='#a6f4c5' stroke-width='1.6'/><text x='404' y='79' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>pvz</text><text x='404' y='101' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>id PK</text><text x='404' y='118' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>name · region · address</text><text x='404' y='135' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>capacity_per_hour</text><text x='404' y='152' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>lat · lon · radius_m</text><text x='404' y='169' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>created_at / updated_at</text>
+  <rect x='780' y='55' width='290' height='155' rx='13' fill='#f4f3ff' stroke='#d9d6fe' stroke-width='1.6'/><text x='794' y='79' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>tariffs</text><text x='794' y='101' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>id PK · pvz_id FK</text><text x='794' y='118' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>valid_from / valid_to</text><text x='794' y='135' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>tariff_in / out / return</text><text x='794' y='152' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>&gt;= 0, версии периода</text>
+
+  <rect x='30' y='280' width='250' height='135' rx='13' fill='#fffaeb' stroke='#fedf89' stroke-width='1.6'/><text x='44' y='304' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>schedule</text><text x='44' y='326' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>id PK · pvz_id FK</text><text x='44' y='343' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>weekday 0..6</text><text x='44' y='360' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>open_time &lt; close_time</text><text x='44' y='377' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>UNIQUE(pvz_id, weekday)</text>
+  <rect x='390' y='320' width='280' height='175' rx='13' fill='#eff8ff' stroke='#b2ddff' stroke-width='1.6'/><text x='404' y='344' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>operations</text><text x='404' y='366' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>id PK · op_id UQ</text><text x='404' y='383' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>pvz_id FK · type in/out/return</text><text x='404' y='400' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>ts timestamptz · quantity &gt; 0</text><text x='404' y='417' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>created_by FK users</text><text x='404' y='434' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>индекс (pvz_id, ts)</text>
+  <rect x='780' y='280' width='290' height='150' rx='13' fill='#f4f3ff' stroke='#d9d6fe' stroke-width='1.6'/><text x='794' y='304' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>costs</text><text x='794' y='326' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>id PK · pvz_id FK</text><text x='794' y='343' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>kind fixed / variable</text><text x='794' y='360' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>amount &gt;= 0</text><text x='794' y='377' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>period_from / period_to</text>
+
+  <rect x='30' y='480' width='250' height='150' rx='13' fill='#fef3f2' stroke='#fecdca' stroke-width='1.6'/><text x='44' y='504' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>problem_rows</text><text x='44' y='526' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>id PK</text><text x='44' y='543' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>correlation_id</text><text x='44' y='560' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>code: OUT_OF_SCHEDULE / NO_SCHEDULE /</text><text x='44' y='577' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>UNKNOWN_PVZ / INVALID_TYPE</text><text x='44' y='594' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>raw_payload · status</text>
+  <rect x='780' y='480' width='290' height='190' rx='13' fill='#f8fafc' stroke='#cbd5e1' stroke-width='1.6'/><text x='794' y='504' font-family='Segoe UI, Arial' font-size='14' font-weight='700' fill='#101828'>audit_log</text><text x='794' y='526' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>id PK · entity / entity_id</text><text x='794' y='543' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>pvz_id FK · user_id FK</text><text x='794' y='560' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>action · changed_at</text><text x='794' y='577' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>old_values / new_values JSON</text><text x='794' y='594' font-family='Segoe UI, Arial' font-size='11' fill='#475467'>correlation_id</text>
+
+  <line x1='280' y1='132' x2='390' y2='132' stroke='#98a2b3' stroke-width='1.4' marker-end='url(#er1)'/>
+  <line x1='280' y1='185' x2='390' y2='345' stroke='#98a2b3' stroke-width='1.2' marker-end='url(#er1)'/>
+  <line x1='670' y1='150' x2='780' y2='130' stroke='#98a2b3' stroke-width='1.4' marker-end='url(#er1)'/>
+  <line x1='530' y1='260' x2='530' y2='320' stroke='#98a2b3' stroke-width='1.4' marker-end='url(#er1)'/>
+  <line x1='390' y1='410' x2='280' y2='540' stroke='#98a2b3' stroke-width='1.2' marker-end='url(#er1)'/>
+  <line x1='670' y1='410' x2='780' y2='330' stroke='#98a2b3' stroke-width='1.2' marker-end='url(#er1)'/>
+  <line x1='670' y1='440' x2='780' y2='560' stroke='#98a2b3' stroke-width='1.2' marker-end='url(#er1)'/>
+  <line x1='280' y1='580' x2='780' y2='580' stroke='#e4e7ec' stroke-width='1' stroke-dasharray='4 4'/>
+  <text x='300' y='575' font-family='Segoe UI, Arial' font-size='10' fill='#98a2b3'>pvz 1 — N во всех дочерних таблицах</text>
+</svg>
+
+  <p class='muted'>Дополнительно создаётся служебная таблица <code>users</code> — она нужна для JWT и ролей, но не входит в семь предметных таблиц ТЗ.</p>
+  <table class=''><thead><tr><th>Таблица</th><th>Зачем нужна</th><th>Ключевые поля</th></tr></thead><tbody><tr><td>pvz</td><td>Справочник точек</td><td>name, region, capacity_per_hour, lat, lon, radius_m</td></tr><tr><td>schedule</td><td>Расписание по дням недели</td><td>weekday 0..6, open_time, close_time</td></tr><tr><td>operations</td><td>Журнал принятых операций</td><td>op_id UQ, type, ts, quantity</td></tr><tr><td>problem_rows</td><td>Отклонённые операции</td><td>code, raw_payload, status</td></tr><tr><td>tariffs</td><td>Версии тарифов</td><td>valid_from/to, tariff_in/out/return</td></tr><tr><td>costs</td><td>Статьи затрат</td><td>kind fixed/variable, amount, period</td></tr><tr><td>audit_log</td><td>История изменений и выгрузок</td><td>entity, action, old/new values</td></tr><tr><td>users</td><td>Пользователи и роли</td><td>username, password_hash, role, pvz_id, region</td></tr></tbody></table>
+  <div class='two-col'>
+    <div class='card'><h2>Ограничения, которые защищают расчёт</h2><ul class='tight'><li><code>quantity &gt; 0</code> и допустимые типы операций;</li><li><code>open_time &lt; close_time</code>, weekday 0..6;</li><li>уникальность <code>op_id</code> и пары «ПВЗ + weekday»;</li><li>тарифы и затраты неотрицательны;</li><li>lat/lon/radius проверяются диапазонами;</li><li>индексы по периоду, ПВЗ, типу и региону.</li></ul></div>
+    <div class='card'><h2>Одна операция — одна строка</h2><pre class='code '><code>{
+  &quot;op_id&quot;: &quot;op-2026-11-30-0001&quot;,
+  &quot;pvz_id&quot;: 1,
+  &quot;type&quot;: &quot;out&quot;,
+  &quot;ts&quot;: &quot;2026-11-30T18:30:00+03:00&quot;,
+  &quot;quantity&quot;: 1,
+  &quot;comment&quot;: &quot;Выдача заказа&quot;
+}</code></pre><p class='muted'>В БД время хранится в UTC, а час и дата для отчёта считаются в часовом поясе <code>Europe/Moscow</code>.</p></div>
+  </div>
+</section>
+
+<section class='section'>
+  <h1>4. Роли и разграничение доступа</h1>
+  <p>Роль влияет не только на доступные кнопки, но и на то, <b>какие строки вернёт база</b>. Ограничение применяется на каждом эндпойнте: оператор и администратор ПВЗ видят свою точку, супервайзер — свой регион, аналитик и финансы — все ПВЗ.</p>
+  <table class=''><thead><tr><th>Роль</th><th>Данные</th><th>Что может делать</th></tr></thead><tbody><tr><td>operator</td><td>свой ПВЗ</td><td>регистрировать операции, смотреть отчёт и ошибки своей точки</td></tr><tr><td>pvz_admin</td><td>свой ПВЗ</td><td>отчёты, финансы, тарифы и затраты своей точки, аудит своей точки</td></tr><tr><td>supervisor</td><td>свой регион</td><td>отчёты, региональная сводка, финансы региона, просмотр карты и экспорт</td></tr><tr><td>analyst</td><td>все ПВЗ</td><td>все отчёты, KPI, CSV, финансы на чтение, карта и гео-экспорт</td></tr><tr><td>finance</td><td>все ПВЗ</td><td>тарифы, затраты, финансовая отчётность, аудит</td></tr><tr><td>geoanalyst</td><td>все ПВЗ</td><td>геоданные, анализ пересечений, гео-экспорт</td></tr></tbody></table>
+  <div class='two-col'>
+    <div class='card'><h2>Аутентификация</h2><ol class='tight'><li><code>POST /auth/login</code> возвращает JWT.</li><li>Токен передаётся в <code>Authorization: Bearer ...</code>.</li><li>Роутер проверяет подпись, срок и <code>token_version</code>.</li><li>При logout версия увеличивается — старые токены перестают работать.</li></ol></div>
+    <div class='card'><h2>Коды ответа</h2><table class=''><thead><tr><th>Код</th><th>Когда</th></tr></thead><tbody><tr><td>200/201</td><td>успех</td></tr><tr><td>204</td><td>logout / delete</td></tr><tr><td>401</td><td>нет токена, истёк, отозван</td></tr><tr><td>403</td><td>роль или чужой ПВЗ/регион</td></tr><tr><td>404</td><td>объект не найден</td></tr><tr><td>409</td><td>конфликт периода тарифов</td></tr><tr><td>422</td><td>ошибка данных / валидации</td></tr></tbody></table></div>
+  </div>
+  <div class='callout success'><b>Проверка прав не в UI</b><span>Даже если вызвать API напрямую, оператор не получит чужой ПВЗ: backend вернёт 403 или отфильтрует данные. Это проверяется негативными тестами.</span></div>
+</section>
+
+<section class='section'>
+  <h1>5. Запуск с нуля</h1>
+  <p>Самый быстрый путь — Docker Compose. Нужен Docker Desktop и свободные порты 8000 и 5432.</p>
+  <pre class='code '><code>cd backend
+docker compose up --build</code></pre>
+  <p>При старте контейнер <code>api</code> сам применяет миграции Alembic, загружает seed и запускает Uvicorn. Повторный запуск не создаёт дубликаты операций.</p>
+  <figure class='visual'><img src='assets/terminal.png' alt='Реальный вывод: контейнеры запущены, 42 теста пройдены, миграции на голове'><figcaption>Реальный вывод: контейнеры запущены, 42 теста пройдены, миграции на голове</figcaption></figure>
+  <div class='two-col'>
+    <div class='card'><h2>Адреса</h2><table class=''><thead><tr><th>Что</th><th>Адрес</th></tr></thead><tbody><tr><td>Swagger</td><td>http://localhost:8000/docs</td></tr><tr><td>Health</td><td>http://localhost:8000/api/v1/health</td></tr><tr><td>API</td><td>http://localhost:8000/api/v1</td></tr><tr><td>PostgreSQL</td><td>localhost:5432, база pvz</td></tr></tbody></table></div>
+    <div class='card'><h2>Локальный вариант</h2><pre class='code '><code>python -m venv .venv
+.venv\\Scripts\\activate
+pip install -r requirements-dev.txt
+set DATABASE_URL=sqlite:///./pvz_dev.db
+alembic upgrade head
+python -m app.seeds.seed
+uvicorn app.main:app --reload</code></pre></div>
+  </div>
+  <div class='page-break'></div>
+  <h2>Демо-пользователи</h2>
+  <p>Пароль у всех — <code>Passw0rd!</code>. Эти пользователи создаются seed-скриптом.</p>
+  <table class=''><thead><tr><th>Логин</th><th>Роль</th><th>Ограничение</th></tr></thead><tbody><tr><td>operator1</td><td>operator</td><td>ПВЗ Москва-1</td></tr><tr><td>pvz_admin1</td><td>pvz_admin</td><td>ПВЗ Москва-1</td></tr><tr><td>supervisor_msk</td><td>supervisor</td><td>Москва</td></tr><tr><td>supervisor_spb</td><td>supervisor</td><td>Санкт-Петербург</td></tr><tr><td>analyst</td><td>analyst</td><td>все ПВЗ</td></tr><tr><td>finance</td><td>finance</td><td>все ПВЗ</td></tr><tr><td>geoanalyst</td><td>geoanalyst</td><td>все ПВЗ</td></tr></tbody></table>
+  <div class='callout info'><b>Что лежит в seed</b><span>10 ПВЗ в двух регионах, 68 расписаний, 5958 операций за две недели, тарифы и затраты, две точки с неполными геоданными, ошибочные строки, пустые часы и дни без расписания.</span></div>
+  <h2>Быстрая проверка после запуска</h2>
+  <table class=''><thead><tr><th>Запрос</th><th>Ожидаемый результат</th></tr></thead><tbody><tr><td>GET /api/v1/health</td><td>{"status":"ok","version":"1.0.0"}</td></tr><tr><td>POST /api/v1/auth/login</td><td>200 и access_token</td></tr><tr><td>GET /api/v1/reports/load</td><td>200 и строки отчёта</td></tr></tbody></table>
+  <p class='muted'>Если health отвечает, а логин возвращает токен — база, миграции и seed готовы. Дальше открывайте Swagger и переходите к сценариям.</p>
+  <h2>Остановка и сброс</h2>
+  <pre class='code '><code>docker compose down          # остановить, данные сохранить
+docker compose down -v       # остановить и удалить БД
+docker compose up -d --build  # поднять заново</code></pre>
+</section>
+
+<section class='section'>
+  <h1>6. Как пользоваться Swagger</h1>
+  <p>Swagger — это живая документация и одновременно мини-клиент. Через него можно войти, получить токен, выполнить любой запрос и увидеть реальный ответ.</p>
+  <figure class='visual'><img src='assets/swagger_top.png' alt='Главная страница /docs: все эндпойнты сгруппированы по UC'><figcaption>Главная страница /docs: все эндпойнты сгруппированы по UC</figcaption></figure>
+  <ol class='steps'>
+    <li><b>Войти.</b> Раскройте <code>POST /auth/login</code>, нажмите Try it out, введите логин и пароль, Execute. Скопируйте <code>access_token</code>.</li>
+    <li><b>Авторизоваться.</b> Нажмите кнопку Authorize справа сверху и вставьте токен.</li>
+    <li><b>Выбрать эндпойнт.</b> Раскройте нужный блок, нажмите Try it out, заполните параметры или тело.</li>
+    <li><b>Выполнить.</b> Нажмите Execute; ниже появится код ответа, JSON и заголовок <code>X-Correlation-ID</code>.</li>
+  </ol>
+  <figure class='visual'><img src='assets/auth_dialog.png' alt='Диалог Authorize: сюда вставляется Bearer-токен'><figcaption>Диалог Authorize: сюда вставляется Bearer-токен</figcaption></figure>
+  <figure class='visual'><img src='assets/swagger_login_block.png' alt='Блок POST /auth/login: схема запроса с логином и паролем'><figcaption>Блок POST /auth/login: схема запроса с логином и паролем</figcaption></figure>
+  <pre class='code '><code>curl -X POST http://localhost:8000/api/v1/auth/login -H &quot;Content-Type: application/json&quot; -d &#x27;{&quot;username&quot;:&quot;analyst&quot;,&quot;password&quot;:&quot;Passw0rd!&quot;}&#x27;</code></pre>
+  <div class='callout warn'><b>Токен — это ключ</b><span>Не публикуйте реальные токены. В этой памятке демонстрационные токены отозваны после съёмки экранов.</span></div>
+</section>
+
+<section class='section'>
+  <h1>7. UC1 — регистрация операции</h1>
+  <p>Оператор фиксирует приём, выдачу или возврат. Backend проверяет данные, сохраняет операцию и сразу делает её доступной для расчёта загрузки и выручки.</p>
+  <figure class='visual'><img src='assets/swagger_uc1_full.png' alt='Реальный запрос и ответ 201: операция сохранена, видны op_id, загрузка и correlation_id'><figcaption>Реальный запрос и ответ 201: операция сохранена, видны op_id, загрузка и correlation_id</figcaption></figure>
+  <h2>Что проверяется</h2>
+  <table class=''><thead><tr><th>№</th><th>Проверка</th><th>Код при отказе</th></tr></thead><tbody><tr><td>1</td><td>Обязательные поля и формат времени</td><td>VALIDATION_ERROR</td></tr><tr><td>2</td><td>Количество больше нуля</td><td>VALIDATION_ERROR</td></tr><tr><td>3</td><td>ПВЗ существует</td><td>UNKNOWN_PVZ</td></tr><tr><td>4</td><td>Тип in / out / return</td><td>INVALID_TYPE</td></tr><tr><td>5</td><td>На дату есть расписание</td><td>NO_SCHEDULE</td></tr><tr><td>6</td><td>open_time &lt; close_time, weekday 0..6</td><td>INVALID_SCHEDULE</td></tr><tr><td>7</td><td>Время попадает в рабочие часы</td><td>OUT_OF_SCHEDULE</td></tr><tr><td>8</td><td>op_id уникален</td><td>повтор → 200, DUPLICATE_IGNORED</td></tr></tbody></table>
+  <p>Успешная операция возвращает <code>201</code>, объект операции, <code>correlation_id</code> и сообщение. Отклонённая — <code>422</code>, код причины и запись в журнале проблемных строк.</p>
+  <h2>Идемпотентность</h2>
+  <p>Если повторить тот же <code>op_id</code>, система не создаст дубль: вернёт <code>200</code>, <code>duplicate: true</code> и существующую операцию. Это защищает импорт от повторной загрузки.</p>
+  <figure class='visual small'><img src='assets/swagger_uc1_duplicate.png' alt='Повторный запрос: duplicate = true, дубль не создан'><figcaption>Повторный запрос: duplicate = true, дубль не создан</figcaption></figure>
+  <div class='callout info'><b>Куда попадают ошибки</b><span>Отклонённые операции сохраняются в problem_rows с исходными данными, кодом и статусом NEW. Журнал фильтруется по периоду, ПВЗ, коду и статусу.</span></div>
+  <figure class='visual'><img src='assets/swagger_problem_rows_response.png' alt='GET /problem-rows: реальные проблемные строки из seed'><figcaption>GET /problem-rows: реальные проблемные строки из seed</figcaption></figure>
+  <h2>Коды проблемных строк</h2>
+  <table class=''><thead><tr><th>Код</th><th>Когда возникает</th><th>Что делать</th></tr></thead><tbody><tr><td>OUT_OF_SCHEDULE</td><td>время вне рабочих часов</td><td>проверить ts и расписание ПВЗ</td></tr><tr><td>NO_SCHEDULE</td><td>на дату нет расписания</td><td>добавить расписание или выбрать рабочий день</td></tr><tr><td>UNKNOWN_PVZ</td><td>pvz_id отсутствует</td><td>исправить справочник или идентификатор</td></tr><tr><td>INVALID_TYPE</td><td>тип не in/out/return</td><td>исправить тип операции</td></tr></tbody></table>
+  <p class='muted'>Журнал фильтруется по периоду, ПВЗ, коду и статусу. Статус NEW → PROCESSED/IGNORED меняется через PATCH.</p>
+</section>
+
+<section class='section'>
+  <h1>8. UC2 — отчёт «Загрузка ПВЗ»</h1>
+  <p>Отчёт собирает операции по часам и сравнивает их с ёмкостью. Пустые часы не пропадают: они возвращаются с <code>ops = 0</code> и <code>load = 0</code>. Если на дату нет расписания, отчёт не ломается — в ответе появляется сообщение <code>NO_SCHEDULE</code>; если не задана ёмкость — <code>NO_CAPACITY</code> и <code>load = null</code>.</p>
+  <figure class='visual'><img src='assets/demo_report.png' alt='Отчёт «Загрузка ПВЗ»: KPI, тепловая карта «час × день» и таблица за день — данные из реального API'><figcaption>Отчёт «Загрузка ПВЗ»: KPI, тепловая карта «час × день» и таблица за день — данные из реального API</figcaption></figure>
+  <div class='two-col'>
+    <div class='card'><h2>Фильтры</h2><ul class='tight'><li>период <code>date_from</code> / <code>date_to</code>;</li><li>ПВЗ <code>pvz_id</code>;</li><li>регион <code>region</code>;</li><li>тип операции <code>op_type</code>;</li><li>сортировка и пагинация.</li></ul></div>
+    <div class='card'><h2>Что вернётся</h2><ul class='tight'><li>строки <code>pvz_id, date, hour, ops, capacity, load, overload, status</code>;</li><li>итоги по всей выборке;</li><li>сообщения по дням без расписания;</li><li>отдельный heatmap-эндпойнт.</li></ul></div>
+  </div>
+  <figure class='visual'><img src='assets/swagger_uc2_response.png' alt='Сырой JSON ответа GET /reports/load: строки, load и статусы'><figcaption>Сырой JSON ответа GET /reports/load: строки, load и статусы</figcaption></figure>
+  <div class='callout success'><b>Проверка формулы</b><span>На скриншоте за 18:00 24 ноября: ops = 8, capacity = 12, load = 0,6667 → 66,7%. Это ровно ops / capacity.</span></div>
+</section>
+
+<section class='section'>
+  <h1>9. UC3 — анализ загрузки по региону</h1>
+  <p>Супервайзер видит не одну точку, а весь регион: кто перегружен, у кого простой, в какие интервалы нагрузка выше. Backend сам ограничивает выборку регионом роли.</p>
+  <figure class='visual'><img src='assets/demo_region.png' alt='Региональная сводка: рейтинг ПВЗ, средняя загрузка, пик и интервалы перегрузки'><figcaption>Региональная сводка: рейтинг ПВЗ, средняя загрузка, пик и интервалы перегрузки</figcaption></figure>
+  <div class='two-col'>
+    <div class='card'><h2>Как читать</h2><ul class='tight'><li><b>Место</b> — рейтинг по средней загрузке;</li><li><b>Пик</b> — максимальная загрузка за период;</li><li><b>Часы перегрузки</b> — сколько часов load &gt; 1;</li><li><b>Интервалы</b> — сколько непрерывных периодов перегрузки.</li></ul></div>
+    <div class='card'><h2>Ограничение доступа</h2><p>Супервайзер Москвы не может запросить Санкт-Петербург: <code>403</code>. Аналитик и финансовый контролёр видят все регионы.</p><p class='muted'>Для ПВЗ без расписания возвращается пометка «нет данных», остальные точки считаются.</p></div>
+  </div>
+</section>
+
+<section class='section'>
+  <h1>10. UC4 — экспорт CSV</h1>
+  <p>CSV нужен для проверки KPI, обмена с 1С и внешней аналитики. Формат фиксирован: шесть полей, UTF-8, заголовок, разделитель <code>,</code>.</p>
+  <pre class='code '><code>pvz_id,date,hour,ops,capacity,load
+1,2026-11-24,9,1,12,0.0833
+1,2026-11-24,10,1,12,0.0833
+1,2026-11-24,11,3,12,0.25</code></pre>
+  <div class='two-col'>
+    <div class='card'><h2>Правила</h2><ul class='tight'><li>кодировка UTF-8;</li><li>шесть полей и корректные заголовки;</li><li>строки совпадают с отчётом;</li><li>пустая выборка — только заголовок;</li><li>экспорт пишется в audit_log.</li></ul></div>
+    <div class='card'><h2>Запрос</h2><pre class='code '><code>GET /api/v1/reports/load/export
+  ?date_from=2026-11-24
+  &amp;date_to=2026-11-30
+  &amp;pvz_id=1</code></pre><p class='muted'>Ответ: <code>text/csv; charset=utf-8</code>.</p></div>
+  </div>
+  <div class='callout success'><b>Почему совпадает с отчётом</b><span>CSV и JSON-отчёт строятся из одного и того же набора строк Load Calculator. Поэтому расхождений «в отчёте 8, в CSV 7» быть не может.</span></div>
+</section>
+
+<section class='section'>
+  <h1>11. KPI: пять метрик</h1>
+  <p>KPI считается по тем же строкам загрузки, что и отчёт. Поэтому его можно использовать для сравнения T1 и T2 на одном наборе данных.</p>
+  <table class=''><thead><tr><th>Метрика</th><th>Формула / смысл</th><th>Цель</th></tr></thead><tbody><tr><td>Доля часов с перегрузкой</td><td>часы с load &gt; 1 / все рабочие часы × 100%</td><td>≤ 10%</td></tr><tr><td>Средняя загрузка в часы пик</td><td>среднее load в пиковые часы × 100%</td><td>70–90%</td></tr><tr><td>Доля часов с низкой загрузкой</td><td>часы с load &lt; 30% / все рабочие часы × 100%</td><td>≤ 20%</td></tr><tr><td>Точность расчёта</td><td>часы, где load = ops / capacity, / проверенные часы</td><td>100% на тестовых данных</td></tr><tr><td>Правильность отчёта/CSV</td><td>строки с шестью полями и совпадением с отчётом / все строки</td><td>100%</td></tr></tbody></table>
+  <figure class='visual'><img src='assets/swagger_kpi_response.png' alt='Ответ GET /kpi: пять метрик, цели и признаки compliance'><figcaption>Ответ GET /kpi: пять метрик, цели и признаки compliance</figcaption></figure>
+  <div class='two-col'>
+    <div class='card'><h2>Пиковые часы</h2><p>По умолчанию 18, 19, 20. Меняются переменной <code>PEAK_HOURS</code> или параметром <code>peak_hours=18,19,20</code>.</p></div>
+    <div class='card'><h2>Сравнение T1/T2</h2><pre class='code '><code>GET /api/v1/kpi/compare
+  ?period1_from=...&amp;period1_to=...
+  &amp;period2_from=...&amp;period2_to=...</code></pre><p class='muted'>Возвращает метрики двух периодов и дельту по каждой.</p></div>
+  </div>
+</section>
+
+<section class='section'>
+  <h1>12. UC5 — карта зон и анализ пересечений</h1>
+  <p>У каждого ПВЗ есть координаты и радиус обслуживания. Система показывает точки и окружности, попарно считает пересечения и находит кластеры, где зоны мешают друг другу.</p>
+  <figure class='visual'><img src='assets/demo_zones.png' alt='Карта зон, пересечения, кластеры и рекомендации — реальные данные API'><figcaption>Карта зон, пересечения, кластеры и рекомендации — реальные данные API</figcaption></figure>
+  <h2>Как считается пересечение</h2>
+  <ol class='steps'>
+    <li><b>Расстояние.</b> Между центрами — по формуле haversine (метры).</li>
+    <li><b>Площадь.</b> Если окружности пересекаются, считается площадь линзы; если одна внутри другой — площадь меньшей.</li>
+    <li><b>Доля.</b> Площадь пересечения / площадь меньшей зоны.</li>
+    <li><b>Порог.</b> По умолчанию 30%; пары ниже порога не образуют кластер.</li>
+    <li><b>Кластеры.</b> Компоненты связности графа значимых пересечений.</li>
+    <li><b>Флаг.</b> Если зона пересекается с K и более зонами (K = 3), она помечается «невыгодной» и получает рекомендацию.</li>
+  </ol>
+  <div class='callout warn'><b>Неполные геоданные</b><span>Если нет lat, lon или radius_m, точка помечается geo_complete = false и исключается из анализа пересечений. В ответе она остаётся отдельным списком incomplete.</span></div>
+  <table class=''><thead><tr><th>Эндпойнт</th><th>Кто имеет доступ</th><th>Что делает</th></tr></thead><tbody><tr><td>GET /pvz/zones</td><td>supervisor, analyst, geoanalyst</td><td>точки, радиусы, признак полноты</td></tr><tr><td>POST /pvz/zones/analyze</td><td>geoanalyst</td><td>пересечения, кластеры, флаг</td></tr><tr><td>GET /pvz/zones/export</td><td>supervisor, analyst, geoanalyst</td><td>CSV или JSON</td></tr><tr><td>PATCH /pvz/zones/{id}/geo</td><td>geoanalyst</td><td>редактирование координат и радиуса</td></tr></tbody></table>
+  <div class='callout success'><b>Пример из демо</b><span>ПВЗ Москва-1 и Москва-2: расстояние 358 м, доля пересечения 93% от меньшей зоны. Порог 30% пройден, пара входит в кластер. У ПВЗ Москва-1 три соседа — при K = 3 он помечен как «невыгодная локация».</span></div>
+</section>
+
+<section class='section'>
+  <h1>13. UC6 — финансовая эффективность</h1>
+  <p>Финансовый модуль отвечает на вопрос: точка зарабатывает или съедает деньги. Он использует операции за период и действующие тарифы, а также постоянные и переменные статьи затрат.</p>
+  <figure class='visual'><img src='assets/demo_finance.png' alt='Финансовый отчёт: выручка, затраты, маржа, рентабельность, ROI и убыточные точки'><figcaption>Финансовый отчёт: выручка, затраты, маржа, рентабельность, ROI и убыточные точки</figcaption></figure>
+  <div class='card'><h2>Формулы</h2><div class='formula'>revenue = Σ (quantity × tariff_type)<br>costs = fixed + variable × total_ops<br>margin = revenue − costs<br>profitability = margin / revenue<br>ROI = (revenue − costs) / costs<br>убыточная точка = margin &lt; 0</div></div>
+  <div class='two-col'>
+    <div class='card'><h2>Особые случаи</h2><ul class='tight'><li>нет тарифов → <code>TARIFFS_MISSING</code>, выручка не считается;</li><li>нет затрат → <code>COSTS_INCOMPLETE</code>, расчёт неполный;</li><li>нет операций → выручка 0, постоянные затраты дают убыток;</li><li>постоянные затраты распределяются по дням периода статьи.</li></ul></div>
+    <div class='card'><h2>Запрос</h2><pre class='code '><code>GET /api/v1/finance/efficiency
+  ?date_from=2026-11-24
+  &amp;date_to=2026-11-30
+  &amp;region=Москва</code></pre><p class='muted'>Фильтры: период, ПВЗ, регион. 100+ ПВЗ — не более 3 секунд по ТЗ.</p></div>
+  </div>
+  <h2>Пример расчёта: ПВЗ Москва-1</h2>
+  <table class=''><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody><tr><td>Операции за период</td><td>348</td></tr><tr><td>Выручка</td><td>5 428 ₽</td></tr><tr><td>Затраты (fixed + variable)</td><td>5 002 ₽</td></tr><tr><td>Маржа</td><td>427 ₽</td></tr><tr><td>Рентабельность</td><td>7,9%</td></tr><tr><td>ROI</td><td>8,5%</td></tr></tbody></table>
+  <p class='muted'>Значения взяты из реального ответа API на скриншоте выше; клиент не пересчитывает финансы самостоятельно.</p>
+</section>
+
+<section class='section'>
+  <h1>14. UC7 — тарифы, затраты и история</h1>
+  <p>Тарифы версионируются по периоду. Новая версия автоматически закрывает предыдущую за день до начала, а каждое изменение фиксируется в audit_log: кто, когда, что и на что изменил.</p>
+  <figure class='visual'><img src='assets/demo_tariffs.png' alt='Версии тарифов и статьи затрат ПВЗ Москва-1'><figcaption>Версии тарифов и статьи затрат ПВЗ Москва-1</figcaption></figure>
+  <div class='two-col'>
+    <div class='card'><h2>Тарифы</h2><ul class='tight'><li>ставки in / out / return;</li><li><code>valid_from</code> / <code>valid_to</code>;</li><li>нельзя отрицательные значения;</li><li>пересечение периодов → <code>409</code>;</li><li>история: <code>GET /tariffs/<built-in function id>/history</code>.</li></ul></div>
+    <div class='card'><h2>Затраты</h2><ul class='tight'><li><code>fixed</code> — сумма за период, распределяется по дням;</li><li><code>variable</code> — ставка за операцию;</li><li>CRUD + аудит изменений;</li><li>просмотр аудита — finance и pvz_admin (свой ПВЗ).</li></ul></div>
+  </div>
+  <div class='callout info'><b>История — это не только тарифы</b><span>audit_log хранит изменения тарифов, затрат, операций, геоданных и факты выгрузок CSV/1С. Ошибки и отклонённые операции живут отдельно — в problem_rows.</span></div>
+</section>
+
+<section class='section'>
+  <h1>15. Ошибки, correlation_id, аудит и 1С</h1>
+  <h2>Единый формат ошибки</h2>
+  <pre class='code '><code>{
+  &quot;error&quot;: {
+    &quot;code&quot;: &quot;OUT_OF_SCHEDULE&quot;,
+    &quot;message&quot;: &quot;Операция вне рабочих часов&quot;,
+    &quot;details&quot;: {&quot;problem_row_id&quot;: 12},
+    &quot;correlation_id&quot;: &quot;6f3f0c2e-...&quot;
+  }
+}</code></pre>
+  <p><code>correlation_id</code> можно передать в <code>X-Correlation-ID</code>; сервер вернёт его в заголовке и сохранит в журнале ошибок и аудите. По нему удобно искать причину инцидента.</p>
+  <div class='two-col'>
+    <div class='card'><h2>Аудит</h2><ul class='tight'><li>кто и когда изменил тариф, затраты, операцию, геоданные;</li><li>выгрузки CSV и 1С;</li><li>просмотр: finance — все, pvz_admin — свой ПВЗ;</li><li><code>GET /audit-log</code> с фильтрами.</li></ul></div>
+    <div class='card'><h2>1С</h2><ul class='tight'><li><code>GET /integration/1c/operations</code> — операции JSON/CSV;</li><li><code>GET /integration/1c/load</code> — агрегаты загрузки;</li><li>стабильные поля и UTF-8;</li><li>идемпотентность повторной загрузки по <code>op_id</code>.</li></ul></div>
+  </div>
+  <h2>Контракт выгрузки для 1С</h2>
+  <table class=''><thead><tr><th>Файл</th><th>Заголовок</th></tr></thead><tbody><tr><td>operations.csv</td><td>op_id,pvz_id,pvz_name,region,type,ts,quantity,comment</td></tr><tr><td>load.csv</td><td>pvz_id,date,hour,ops,capacity,load,overload,status</td></tr><tr><td>load report (UC4)</td><td>pvz_id,date,hour,ops,capacity,load</td></tr></tbody></table>
+  <div class='callout info'><b>Авторизация 1С</b><span>Можно использовать JWT пользователя с правом чтения или сервисный заголовок X-Integration-Key, если задан INTEGRATION_API_KEY.</span></div>
+</section>
+
+<section class='section'>
+  <h1>16. Тесты, производительность и приёмка</h1>
+  <figure class='visual'><img src='assets/terminal.png' alt='Реальный прогон: 42 теста, миграции на голове, контейнеры запущены'><figcaption>Реальный прогон: 42 теста, миграции на голове, контейнеры запущены</figcaption></figure>
+  <div class='two-col'>
+    <div class='card'><h2>Что покрыто</h2><ul class='tight'><li>6+ валидаций UC1 и все коды ошибок;</li><li>идемпотентность op_id и problem_rows;</li><li>пустые часы, NO_SCHEDULE, NO_CAPACITY;</li><li>фильтры отчёта, CSV, регион;</li><li>5 KPI и сравнение T1/T2;</li><li>роли, 401/403, чужой ПВЗ/регион;</li><li>тарифы, затраты, аудит;</li><li>гео, пересечения, неполные данные;</li><li>выгрузки 1С и производительность.</li></ul></div>
+    <div class='card'><h2>Цели производительности</h2><table class=''><thead><tr><th>Операция</th><th>Цель</th></tr></thead><tbody><tr><td>Отчёт 200+ операций</td><td>≤ 2 с</td></tr><tr><td>Финансы 100+ ПВЗ</td><td>≤ 3 с</td></tr><tr><td>Анализ 100+ ПВЗ</td><td>≤ 5 с</td></tr><tr><td>Карта зон</td><td>≤ 2 с</td></tr></tbody></table><p class='muted'>Проверяется тестами с маркером <code>perf</code>.</p></div>
+  </div>
+  <h2>Критерии приёмки backend</h2>
+  <table class=''><thead><tr><th>Критерий</th><th>Статус</th></tr></thead><tbody><tr><td>7 таблиц + users, миграции на чистой БД</td><td>выполнено</td></tr><tr><td>seed ≥ 200 операций и геоданные</td><td>выполнено: 5958 операций</td></tr><tr><td>6+ валидаций, идемпотентность, журнал</td><td>выполнено</td></tr><tr><td>load, перегрузка, пустые часы, 5 KPI</td><td>выполнено</td></tr><tr><td>отчёт, фильтры, heatmap, регион</td><td>выполнено</td></tr><tr><td>CSV: 6 полей, UTF-8, совпадение</td><td>выполнено</td></tr><tr><td>финансы, тарифы, история, ROI</td><td>выполнено</td></tr><tr><td>6 ролей, 401/403, data scope</td><td>выполнено</td></tr><tr><td>гео: зоны, пересечения, кластеры, экспорт</td><td>выполнено</td></tr><tr><td>производительность и тесты</td><td>42 теста пройдено</td></tr></tbody></table>
+  <pre class='code '><code>cd backend
+pytest              # все тесты
+pytest -m perf      # только производительность
+pytest --cov=app    # покрытие</code></pre>
+  <div class='callout info'><b>Тесты не требуют PostgreSQL</b><span>Интеграционные тесты поднимают SQLite in-memory и переопределяют зависимость БД. Поэтому pytest можно запускать без Docker; PostgreSQL отдельно проверяется через docker compose.</span></div>
+</section>
+
+<section class='section'>
+  <h1>17. Шпаргалка по эндпойнтам</h1>
+  <table class='compact'><thead><tr><th>UC</th><th>Метод и путь</th><th>Роли</th><th>Назначение</th></tr></thead><tbody><tr><td>Auth</td><td>POST /auth/login</td><td>все</td><td>получить JWT</td></tr><tr><td>Auth</td><td>POST /auth/logout</td><td>авторизованные</td><td>отозвать токены</td></tr><tr><td>Auth</td><td>GET /auth/me</td><td>авторизованные</td><td>текущий пользователь</td></tr><tr><td>UC1</td><td>POST /operations</td><td>operator, pvz_admin</td><td>зарегистрировать операцию</td></tr><tr><td>UC1</td><td>GET /operations</td><td>operator…finance</td><td>журнал операций</td></tr><tr><td>UC1</td><td>GET /problem-rows</td><td>operator…finance</td><td>журнал ошибок</td></tr><tr><td>UC1</td><td>PATCH /problem-rows/{id}</td><td>analyst, finance, pvz_admin</td><td>статус обработки</td></tr><tr><td>UC2</td><td>GET /reports/load</td><td>operator…finance</td><td>отчёт и итоги</td></tr><tr><td>UC2</td><td>GET /reports/load/heatmap</td><td>operator…finance</td><td>час × день</td></tr><tr><td>UC3</td><td>GET /reports/region/summary</td><td>supervisor, analyst, finance</td><td>сводка региона</td></tr><tr><td>UC4</td><td>GET /reports/load/export</td><td>pvz_admin…finance</td><td>CSV</td></tr><tr><td>KPI</td><td>GET /kpi</td><td>operator…finance</td><td>5 метрик</td></tr><tr><td>KPI</td><td>GET /kpi/compare</td><td>supervisor, analyst, finance</td><td>T1/T2</td></tr><tr><td>UC5</td><td>GET /pvz/zones</td><td>supervisor, analyst, geoanalyst</td><td>зоны</td></tr><tr><td>UC5</td><td>POST /pvz/zones/analyze</td><td>geoanalyst</td><td>пересечения и кластеры</td></tr><tr><td>UC5</td><td>GET /pvz/zones/export</td><td>supervisor, analyst, geoanalyst</td><td>CSV/JSON</td></tr><tr><td>UC5</td><td>PATCH /pvz/zones/{id}/geo</td><td>geoanalyst</td><td>геоданные</td></tr><tr><td>UC6</td><td>GET /finance/efficiency</td><td>pvz_admin…finance</td><td>выручка, маржа, ROI</td></tr><tr><td>UC7</td><td>GET/POST /pvz/{id}/tariffs</td><td>pvz_admin, finance</td><td>тарифы</td></tr><tr><td>UC7</td><td>GET /tariffs/{id}/history</td><td>pvz_admin, finance</td><td>история</td></tr><tr><td>UC7</td><td>GET/POST /pvz/{id}/costs</td><td>pvz_admin, finance</td><td>затраты</td></tr><tr><td>UC7</td><td>PATCH/DELETE /costs/{id}</td><td>pvz_admin, finance</td><td>изменение/удаление</td></tr><tr><td>Audit</td><td>GET /audit-log</td><td>finance, pvz_admin</td><td>аудит</td></tr><tr><td>1С</td><td>GET /integration/1c/operations</td><td>JWT/API-key</td><td>операции</td></tr><tr><td>1С</td><td>GET /integration/1c/load</td><td>JWT/API-key</td><td>агрегаты</td></tr></tbody></table>
+  <p class='muted'>Полный контракт: <code>backend/docs/api-contract.md</code>. Swagger: <code>http://localhost:8000/docs</code>.</p>
+</section>
+
+<section class='section'>
+  <h1>18. Если что-то не работает</h1>
+  <table class=''><thead><tr><th>Симптом</th><th>Причина и решение</th></tr></thead><tbody><tr><td>401 Unauthorized</td><td>Нет токена, истёк срок или был logout. Получите новый токен через /auth/login; старый отозван.</td></tr><tr><td>403 Forbidden</td><td>Роль не имеет права или запрошен чужой ПВЗ/регион. Проверьте пользователя и scope.</td></tr><tr><td>NO_SCHEDULE</td><td>На выбранную дату у ПВЗ нет расписания. Это не ошибка сервера: добавьте расписание или выберите рабочий день.</td></tr><tr><td>Пустой отчёт</td><td>Нет операций за период или фильтр слишком узкий. Проверьте даты, ПВЗ, регион и тип.</td></tr><tr><td>NO_CAPACITY</td><td>У ПВЗ не задана capacity_per_hour. Заполните ёмкость — load начнёт считаться.</td></tr><tr><td>TARIFFS_MISSING</td><td>На период нет действующего тарифа. Создайте версию тарифа в UC7.</td></tr><tr><td>Не стартует Docker</td><td>Порты 8000/5432 заняты или Docker не запущен. Освободите порты, выполните docker compose ps и docker compose logs api.</td></tr><tr><td>Нет данных после перезапуска</td><td>Если удаляли volume, выполните миграции и seed: alembic upgrade head && python -m app.seeds.seed.</td></tr><tr><td>Повторный seed</td><td>Он идемпотентен: существующие op_id не дублируются.</td></tr></tbody></table>
+  <pre class='code '><code>docker compose logs api --tail=100
+docker compose exec api alembic current
+docker compose exec api python -m app.seeds.seed</code></pre>
+  <div class='callout warn'><b>Сбросить демо-данные</b><span>docker compose down -v && docker compose up --build. Команда удаляет volume PostgreSQL и заново применяет миграции и seed.</span></div>
+</section>
+
+<section class='section'>
+  <h1>19. Мини-сценарий демонстрации на 5 минут</h1>
+  <ol class='steps'>
+    <li><b>Запуск.</b> <code>docker compose up --build</code>, открыть <code>/docs</code>, показать здоровье <code>/health</code>.</li>
+    <li><b>Оператор.</b> Войти как <code>operator1</code>, зарегистрировать операцию, повторить — показать <code>duplicate: true</code>. Отправить операцию вне расписания — показать <code>OUT_OF_SCHEDULE</code> и журнал.</li>
+    <li><b>Аналитик.</b> Открыть отчёт, heatmap, KPI, выгрузить CSV. Показать, что строка CSV совпадает с отчётом.</li>
+    <li><b>Супервайзер.</b> Открыть сводку Москвы: рейтинг ПВЗ и интервалы перегрузки.</li>
+    <li><b>Геоаналитик.</b> Открыть карту зон, запустить анализ с порогом 30% и K=3, показать кластер и флаг «невыгодная локация», выгрузить гео-отчёт.</li>
+    <li><b>Финансы.</b> Открыть финанализ, показать убыточные точки, изменить тариф, открыть историю и аудит.</li>
+    <li><b>Финал.</b> Показать <code>pytest</code>: 42 теста, включая производительность.</li>
+  </ol>
+  <div class='closing'>
+    <h2>Главная мысль</h2>
+    <p>Все цифры в системе рождаются из одного проверенного журнала операций и одного расчётного сервиса загрузки. Поэтому отчёт, KPI, CSV, 1С, финансы и карта зон согласованы между собой, а любую ошибку можно проследить по <code>correlation_id</code>.</p>
+  </div>
+  <p class='muted center'>Памятка подготовлена по реализованному backend v1.0 · декабрь 2026</p>
+</section>
+
+</body>
+</html>
